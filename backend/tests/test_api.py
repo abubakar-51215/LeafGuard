@@ -133,3 +133,14 @@ def test_too_big_413(client):
 
 def test_missing_file_400(client):
     assert client.post("/predict").status_code == 400
+
+
+def test_cors_allows_localhost_and_vercel(client):
+    for origin in ["http://localhost:3000", "https://leafguard-abc123.vercel.app"]:
+        r = client.options("/predict", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+        assert r.headers.get("access-control-allow-origin") == origin
+
+
+def test_cors_blocks_other_sites(client):
+    r = client.options("/predict", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in r.headers

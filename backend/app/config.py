@@ -4,6 +4,7 @@ Add a new plant by:
   1. dropping a folder `models/<plant>/` with model_scripted.pt + model_config.json
   2. adding its name to PLANTS below and its advice to advice.py
 """
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,4 +25,11 @@ ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MIN_PLANT_RATIO = {"apple": 0.12, "mango": 0.05, "lemon": 0.05}
 
 # Frontend addresses that may call this API.
-CORS_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+# Local development is always allowed. For a deployed website add its address in the
+# environment variable CORS_ORIGINS, comma separated, e.g. "https://leafguard.vercel.app".
+CORS_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"] + [
+    o.strip().rstrip("/") for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
+]
+# Every Vercel address (also preview deployments) is allowed by default. The API has no login
+# or cookies, so this is safe. Set CORS_ORIGIN_REGEX to "" to switch it off.
+CORS_ORIGIN_REGEX = os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app") or None

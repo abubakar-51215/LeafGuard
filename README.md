@@ -60,6 +60,31 @@ If PowerShell says "running scripts is disabled", run once: `Set-ExecutionPolicy
 
 The frontend reads the API address from `frontend/.env.local` (`NEXT_PUBLIC_API_URL=http://localhost:8000`); without the file it uses that address by default.
 
+## Deploy online (free)
+
+Vercel cannot run PyTorch (its functions are limited to about 250 MB), so the project is deployed in two parts:
+
+```
+browser  ->  Vercel (frontend/)  ->  Hugging Face Spaces (backend/, Docker)
+```
+
+**1. Backend on Hugging Face Spaces**
+
+1. Make a free account on https://huggingface.co.
+2. New Space -> name e.g. `leafguard-api` -> SDK **Docker** -> template **Blank** -> hardware **CPU basic (free)** -> Create.
+3. In the Space: **Files -> Add file -> Upload files**. Drag in everything inside `backend/`: `Dockerfile`, `README.md`, `requirements.txt`, the `app` folder and the `models` folder (not `.venv` or `tests`). Commit.
+4. Wait until the build finishes (5–10 minutes, status "Running").
+5. Test it: `https://<your-username>-leafguard-api.hf.space/health` must show `"status":"ok"`.
+
+**2. Frontend on Vercel**
+
+1. Log in on https://vercel.com with GitHub -> **Add New -> Project** -> import this repository.
+2. **Root Directory:** `frontend` (framework is detected as Next.js).
+3. **Environment Variables:** `NEXT_PUBLIC_API_URL` = `https://<your-username>-leafguard-api.hf.space` (no `/` at the end).
+4. Deploy. Every `*.vercel.app` address is already allowed by the backend (CORS). For your own domain, add it in the Space under **Settings -> Variables**: `CORS_ORIGINS=https://your-domain.com`.
+
+Free Spaces go to sleep after a while without visitors; the first request then takes about a minute.
+
 ## API
 
 - `GET /health` – status, default plant, list of plants

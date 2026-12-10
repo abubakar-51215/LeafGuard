@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from PIL import Image, UnidentifiedImageError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from .config import ALLOWED_TYPES, CORS_ORIGINS, DEFAULT_PLANT, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, PLANTS
+from .config import ALLOWED_TYPES, CORS_ORIGIN_REGEX, CORS_ORIGINS, DEFAULT_PLANT, MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, PLANTS
 from .model_service import ModelService
 from .schemas import HealthResponse, PlantInfo, PredictResponse
 
@@ -30,6 +30,7 @@ app = FastAPI(title="LeafGuard API", version="1.0.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
