@@ -1,0 +1,40 @@
+{
+ "classes": [
+  "complex",
+  "frog_eye_leaf_spot",
+  "healthy",
+  "powdery_mildew",
+  "rust",
+  "scab"
+ ],
+ "architecture": "mobilenet_v3_large",
+ "task": "multi-label (use a sigmoid on the outputs, then compare each with the threshold)",
+ "threshold": 0.7500000000000002,
+ "input_size": 320,
+ "normalization": "imagenet",
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "preprocessing_steps": [
+  "open the image and convert it to RGB",
+  "shrink it so the longest side is at most 512 pixels (thumbnail)",
+  "resize to a 352x352 square (bilinear)",
+  "resize to 320x320",
+  "scale pixel values to 0-1, then subtract mean and divide by std"
+ ],
+ "test_metrics": {
+  "f1_macro": 0.9207150958168703,
+  "prec_macro": 0.9192503630495182,
+  "rec_macro": 0.9242698445283027,
+  "exact_acc": 0.9020378977475867,
+  "mAP": 0.9662948932210251
+ },
+ "experiment": "ft_mobilenet_v3_large_lr1e-3"
+}

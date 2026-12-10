@@ -1,0 +1,9 @@
+,test images,correct,recall,most confused with,times
+anthracnose,47,46,0.979,bacterial_canker,1
+bacterial_canker,57,54,0.947,anthracnose,3
+cutting_weevil,47,47,1.0,-,0
+die_back,47,47,1.0,-,0
+gall_midge,45,44,0.978,sooty_mould,1
+healthy,38,38,1.0,-,0
+powdery_mildew,30,30,1.0,-,0
+sooty_mould,43,43,1.0,-,0

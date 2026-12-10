@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* ---------- Colour system: 60 / 30 / 10 ---------- */
+@theme {
+  --color-base: #edf1f0;        /* 60%  Glacier  - page background  */
+  --color-ink: #262c31;         /* 30%  Gunmetal - text             */
+  --color-accent: #ff7a1a;      /* 10%  Sodium orange - actions     */
+  --color-accent-deep: #b84a00; /* darker orange for small text (contrast) */
+  --color-surface: #f8faf9;     /* cards, slightly lighter than base */
+  --color-ink-soft: #323a41;    /* a lighter shade of gunmetal for dark panels */
+
+  /* status colours (only used for results) */
+  --color-ok: #2f8f63;
+  --color-warn: #a86f00;
+  --color-bad: #c43d3d;
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-base);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* One consistent keyboard focus ring */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ---------- Animations ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes underline-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@keyframes scan {
+  0%   { top: 0%; }
+  50%  { top: 100%; }
+  100% { top: 0%; }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50%      { transform: rotate(2deg); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-12px); }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes glow {
+  0%, 100% { opacity: .45; transform: scale(1); }
+  50%      { opacity: .75; transform: scale(1.12); }
+}
+
+.anim-float  { animation: float 5s ease-in-out infinite; }
+.anim-marquee { animation: marquee 28s linear infinite; width: max-content; }
+.anim-glow   { animation: glow 6s ease-in-out infinite; }
+/* dotted grid texture used on dark panels */
+.dot-grid {
+  background-image: radial-gradient(rgb(237 241 240 / .12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+/* scroll reveal (see Reveal.tsx) */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+.anim-rise   { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+.anim-draw   { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.2s ease-out forwards; }
+.anim-sway   { transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+.anim-scan   { animation: scan 1.8s ease-in-out infinite; }
+.anim-spin   { animation: spin .9s linear infinite; }
+.underline-draw {
+  transform-origin: left;
+  animation: underline-grow .8s .5s cubic-bezier(.2,.7,.2,1) both;
+}
+.skeleton {
+  background: linear-gradient(90deg, rgb(38 44 49 / .06) 25%, rgb(38 44 49 / .13) 50%, rgb(38 44 49 / .06) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* Respect users who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

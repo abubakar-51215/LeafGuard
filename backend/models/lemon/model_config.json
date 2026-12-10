@@ -1,0 +1,76 @@
+{
+ "plant": "lemon",
+ "classes": [
+  "algal_leaf_spot",
+  "anthracnose",
+  "bacterial_blight",
+  "black_spot",
+  "citrus_canker",
+  "citrus_hindu_mite",
+  "citrus_leafminer",
+  "citrus_pest",
+  "citrus_scab",
+  "curl_leaf",
+  "dry_leaf",
+  "greening",
+  "healthy",
+  "lemon_sooty_mold",
+  "melanose",
+  "spider_mites",
+  "swallowtail_larval_herbivory_deficiency",
+  "yellow_spot"
+ ],
+ "class_display_names": [
+  "Algal_Leaf_Spot",
+  "Anthracnose",
+  "Bacterial Blight",
+  "Black Spot",
+  "Citrus Canker",
+  "Citrus Hindu Mite",
+  "Citrus Leafminer",
+  "Citrus_Pest",
+  "Citrus_Scab",
+  "Curl Leaf",
+  "Dry Leaf",
+  "Greening",
+  "Healthy",
+  "Lemon_Sooty_Mold",
+  "Melanose",
+  "Spider Mites",
+  "Swallowtail Larval Herbivory (Deficiency)",
+  "Yellow_Spot"
+ ],
+ "architecture": "mobilenet_v3_large",
+ "task": "single-label (apply softmax to the outputs and take the class with the largest probability)",
+ "activation": "softmax",
+ "confidence_threshold": 0.7920470237731934,
+ "input_size": 320,
+ "normalization": "imagenet",
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "preprocessing_steps": [
+  "open the image and convert it to RGB",
+  "shrink it so the longest side is at most 512 pixels (thumbnail)",
+  "resize to a 352x352 square (bilinear)",
+  "resize to 320x320",
+  "scale pixel values to 0-1, then subtract mean and divide by std"
+ ],
+ "test_metrics": {
+  "f1_macro": 0.8555328599382112,
+  "prec_macro": 0.8560342391676388,
+  "rec_macro": 0.858177631252119,
+  "accuracy": 0.8893956670467503,
+  "mAP": 0.903093664091171,
+  "coverage": 0.9167616875712656,
+  "accuracy_on_accepted": 0.9340796019900498
+ },
+ "experiment": "ft_mobilenet_v3_large_lr1e-3"
+}

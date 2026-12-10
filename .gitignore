@@ -1,0 +1,20 @@
+# Python
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Next.js (frontend/.gitignore has the rest)
+node_modules/
+.next/
+
+# Local settings and private notes
+.env
+.env.*
+Google_drive.txt
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

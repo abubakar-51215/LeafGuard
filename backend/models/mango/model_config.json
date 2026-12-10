@@ -1,0 +1,56 @@
+{
+ "plant": "mango",
+ "classes": [
+  "anthracnose",
+  "bacterial_canker",
+  "cutting_weevil",
+  "die_back",
+  "gall_midge",
+  "healthy",
+  "powdery_mildew",
+  "sooty_mould"
+ ],
+ "class_display_names": [
+  "Anthracnose",
+  "Bacterial Canker",
+  "Cutting Weevil",
+  "Die Back",
+  "Gall Midge",
+  "Healthy",
+  "Powdery Mildew",
+  "Sooty Mould"
+ ],
+ "architecture": "efficientnet_b0",
+ "task": "single-label (apply softmax to the outputs and take the class with the largest probability)",
+ "activation": "softmax",
+ "confidence_threshold": 0.949999988079071,
+ "input_size": 320,
+ "normalization": "imagenet",
+ "mean": [
+  0.485,
+  0.456,
+  0.406
+ ],
+ "std": [
+  0.229,
+  0.224,
+  0.225
+ ],
+ "preprocessing_steps": [
+  "open the image and convert it to RGB",
+  "shrink it so the longest side is at most 512 pixels (thumbnail)",
+  "resize to a 352x352 square (bilinear)",
+  "resize to 320x320",
+  "scale pixel values to 0-1, then subtract mean and divide by std"
+ ],
+ "test_metrics": {
+  "f1_macro": 0.9874861049611631,
+  "prec_macro": 0.9872333024118739,
+  "rec_macro": 0.987983700385716,
+  "accuracy": 0.9858757062146892,
+  "mAP": 0.998648148607959,
+  "coverage": 0.963276836158192,
+  "accuracy_on_accepted": 0.9941348973607038
+ },
+ "experiment": "ft_efficientnet_b0"
+}

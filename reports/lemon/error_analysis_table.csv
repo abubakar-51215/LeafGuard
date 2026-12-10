@@ -1,0 +1,19 @@
+,test images,correct,recall,most confused with,times
+algal_leaf_spot,125,124,0.992,black_spot,1
+anthracnose,162,132,0.815,citrus_canker,10
+bacterial_blight,36,12,0.333,citrus_canker,6
+black_spot,125,100,0.8,dry_leaf,10
+citrus_canker,269,251,0.933,anthracnose,6
+citrus_hindu_mite,82,75,0.915,anthracnose,2
+citrus_leafminer,135,101,0.748,anthracnose,8
+citrus_pest,82,82,1.0,-,0
+citrus_scab,52,52,1.0,-,0
+curl_leaf,275,241,0.876,citrus_leafminer,14
+dry_leaf,56,50,0.893,anthracnose,2
+greening,354,311,0.879,healthy,12
+healthy,248,239,0.964,greening,9
+lemon_sooty_mold,238,238,1.0,-,0
+melanose,56,36,0.643,citrus_canker,6
+spider_mites,36,30,0.833,anthracnose,2
+swallowtail_larval_herbivory_deficiency,198,165,0.833,citrus_leafminer,8
+yellow_spot,102,101,0.99,greening,1
