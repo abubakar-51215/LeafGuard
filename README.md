@@ -2,6 +2,8 @@
 
 Course project for **CS455 Deep Learning**. Choose a plant, upload a photo of one leaf, and a deep-learning model trained for that plant tells you which disease or pest it sees, how sure it is, and what you can do.
 
+**Live demo:** https://leafguard-omega.vercel.app · **API:** https://leafguard-api-eta.vercel.app/docs
+
 | Plant | Model | Task | Classes | Test mAP | Macro F1 |
 |---|---|---|---|---|---|
 | Apple | MobileNetV3-Large | multi-label (sigmoid) | 6 | 0.966 | 0.921 |
@@ -9,6 +11,20 @@ Course project for **CS455 Deep Learning**. Choose a plant, upload a photo of on
 | Lemon | MobileNetV3-Large | single-label (softmax) | 18 | 0.903 | 0.856 |
 
 All three models were trained in Google Colab with the same pipeline: leak-free split with perceptual-hash groups (70/15/15), augmentation, a custom CNN baseline against pretrained models, 12 ablation experiments, a validation-tuned threshold, and one final test run. The notebooks are in `reports/<plant>/`.
+
+## Screenshots
+
+Taken on the live site; the results come from the deployed API with the test photos in `backend/tests/`.
+
+![Home page](docs/screenshots/01-home.png)
+
+| Apple – rust (multi-label) | Mango – healthy | Lemon – citrus canker |
+|---|---|---|
+| ![Apple result](docs/screenshots/02-result-apple.png) | ![Mango result](docs/screenshots/03-result-mango.png) | ![Lemon result](docs/screenshots/04-result-lemon.png) |
+
+| How it works | Phone |
+|---|---|
+| ![About page](docs/screenshots/05-about.png) | <img src="docs/screenshots/06-mobile.png" alt="Phone view" width="300"> |
 
 ## Group Members & Work Division
 
@@ -29,6 +45,7 @@ backend/            FastAPI server (Python)
   index.py          entry point for Vercel (vercel.json, .python-version, .vercelignore belong to it)
 frontend/           Next.js website (TypeScript + Tailwind)
 reports/<plant>/    Colab notebook, graphs and tables for the report
+docs/screenshots/   screenshots used in this README
 test_local.py       small script to test the apple model on your own photos
 ```
 
