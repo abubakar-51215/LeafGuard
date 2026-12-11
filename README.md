@@ -23,8 +23,10 @@ All three models were trained in Google Colab with the same pipeline: leak-free 
 ```
 backend/            FastAPI server (Python)
   app/              main.py (routes), model_service.py (preprocess + predict), advice.py, config.py, schemas.py
-  models/<plant>/   model_scripted.pt (TorchScript) + model_config.json
+  models/<plant>/   model.onnx (used by the server) + model_scripted.pt (TorchScript original) + model_config.json
+  tools/            export_onnx.py: makes model.onnx from model_scripted.pt
   tests/            pytest tests and test photos
+  index.py          entry point for Vercel (vercel.json, .python-version, .vercelignore belong to it)
 frontend/           Next.js website (TypeScript + Tailwind)
 reports/<plant>/    Colab notebook, graphs and tables for the report
 test_local.py       small script to test the apple model on your own photos
@@ -32,7 +34,7 @@ test_local.py       small script to test the apple model on your own photos
 
 ## Run it locally (Windows)
 
-You need **Python 3.11+** and **Node.js LTS**.
+You need **Python 3.12** and **Node.js LTS**. PyTorch is **not** needed: the server runs the models with ONNX Runtime.
 
 **First time only**
 
@@ -40,8 +42,7 @@ You need **Python 3.11+** and **Node.js LTS**.
 cd backend
 python -m venv .venv
 .venv\Scripts\activate
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 
 cd ..\frontend
 npm install
@@ -70,31 +71,42 @@ The frontend reads the API address from `frontend/.env.local` (`NEXT_PUBLIC_API_
 
 ## Deploy online (free)
 
-Vercel cannot run PyTorch (its functions are limited to about 250 MB), so the project is deployed in two parts:
+Both parts run on the free Vercel **Hobby** plan, as two Vercel projects made from this one repository:
 
 ```
-browser  ->  Vercel (frontend/)  ->  Hugging Face Spaces (backend/, Docker)
+browser  ->  Vercel project "leafguard" (frontend/)  ->  Vercel project "leafguard-api" (backend/, FastAPI)
 ```
 
-**1. Backend on Hugging Face Spaces**
+The models run with ONNX Runtime instead of PyTorch: PyTorch alone is ~500 MB, more than Vercel allows
+for a Python function (500 MB), ONNX Runtime is ~50 MB and gives the same predictions.
+Vercel accepts uploads up to 4.5 MB, so the website shrinks photos above 4 MB before sending them
+(the server shrinks every photo to 512 px anyway, so the result does not change).
 
-1. Make a free account on https://huggingface.co.
-2. New Space -> name e.g. `leafguard-api` -> SDK **Docker** -> template **Blank** -> hardware **CPU basic (free)** -> Create.
-3. In the Space: **Files -> Add file -> Upload files**. Drag in everything inside `backend/`: `Dockerfile`, `README.md`, `requirements.txt`, the `app` folder and the `models` folder (not `.venv` or `tests`). Commit.
-4. Wait until the build finishes (5–10 minutes, status "Running").
-5. Test it: `https://<your-username>-leafguard-api.hf.space/health` must show `"status":"ok"`.
+Live: https://leafguard-omega.vercel.app (API: https://leafguard-api-eta.vercel.app)
 
-**2. Frontend on Vercel**
+**1. Backend**
 
-1. Log in on https://vercel.com with GitHub -> **Add New -> Project** -> import this repository.
-2. **Root Directory:** `frontend` (framework is detected as Next.js).
-3. **Environment Variables:** `NEXT_PUBLIC_API_URL` = `https://<your-username>-leafguard-api.hf.space` (no `/` at the end).
-4. Deploy. Every `*.vercel.app` address is already allowed by the backend (CORS). For your own domain, add it in the Space under **Settings -> Variables**: `CORS_ORIGINS=https://your-domain.com`.
+1. On https://vercel.com log in with GitHub -> **Add New... -> Project** -> **Import** this repository.
+2. **Project Name:** `leafguard-api`. **Root Directory:** click **Edit**, choose `backend`, **Continue**. Framework is detected as **FastAPI**.
+3. **Deploy**. Test: `https://<project>.vercel.app/health` must show `"status":"ok"`.
 
-Free Spaces go to sleep after a while without visitors; the first request then takes about a minute.
+**2. Frontend**
+
+1. **Add New... -> Project** -> import the **same** repository again.
+2. **Project Name:** `leafguard`. **Root Directory:** `frontend` (Next.js is detected).
+3. **Environment Variables:** Key `NEXT_PUBLIC_API_URL`, Value = the backend address from step 1, e.g. `https://leafguard-api-eta.vercel.app` (no `/` at the end).
+4. **Deploy**. If you change the variable later, redeploy (Deployments -> ⋯ -> Redeploy): its value is built into the website.
+
+Every `*.vercel.app` address is already allowed by the backend (CORS). For your own domain add a variable
+`CORS_ORIGINS=https://your-domain.com` in the backend project (Settings -> Environment Variables) and redeploy it.
+
+From the command line instead: `npx vercel login`, then in `backend/` and in `frontend/` run `npx vercel deploy --prod`.
+
+The `backend/Dockerfile` still works for any Docker host (no PyTorch inside either).
 
 ## API
 
+- `GET /` – short status and links
 - `GET /health` – status, default plant, list of plants
 - `GET /plants` – classes, threshold and test metrics of every model
 - `POST /predict` – form fields `file` (JPG/PNG/WebP, max 8 MB) and `plant` (`apple`, `mango` or `lemon`)

@@ -1,7 +1,8 @@
 """Central settings.
 
 Add a new plant by:
-  1. dropping a folder `models/<plant>/` with model_scripted.pt + model_config.json
+  1. dropping a folder `models/<plant>/` with model_scripted.pt + model_config.json,
+     then running `python tools/export_onnx.py` (the server reads model.onnx)
   2. adding its name to PLANTS below and its advice to advice.py
 """
 import os

@@ -18,12 +18,40 @@ from pathlib import Path
 from typing import Dict, List
 
 import numpy as np
-import torch
-import torch.nn.functional as F
+import onnxruntime as ort
 from PIL import Image, ImageOps
 
 from .advice import ADVICE, PLANT_NAMES
 from .config import MIN_PLANT_RATIO, MODELS_DIR
+
+
+def _aa_weights(n_in: int, n_out: int) -> np.ndarray:
+    """(n_out, n_in) matrix for antialiased bilinear resizing.
+
+    Same algorithm as torch.nn.functional.interpolate(mode="bilinear", antialias=True,
+    align_corners=False), which the training notebooks used (and which itself copies PIL).
+    """
+    scale = n_in / n_out
+    support = scale if scale >= 1 else 1.0
+    inv = 1 / scale if scale >= 1 else 1.0
+    w = np.zeros((n_out, n_in), dtype=np.float64)
+    for i in range(n_out):
+        center = scale * (i + 0.5)
+        lo = max(int(center - support + 0.5), 0)
+        hi = min(int(center + support + 0.5), n_in)
+        j = np.arange(lo, hi)
+        k = np.clip(1 - np.abs((j - center + 0.5) * inv), 0, None)
+        w[i, lo:hi] = k / k.sum()
+    return w
+
+
+def _softmax(x: np.ndarray) -> np.ndarray:
+    e = np.exp(x - x.max(axis=1, keepdims=True))
+    return e / e.sum(axis=1, keepdims=True)
+
+
+def _sigmoid(x: np.ndarray) -> np.ndarray:
+    return 1 / (1 + np.exp(-x))
 
 
 class ModelService:
@@ -58,11 +86,20 @@ class ModelService:
             if m:
                 self.cache_size = int(m.group(1))
 
-        # Load once, eval mode (no dropout / BN updates).
-        self.model = torch.jit.load(str(folder / "model_scripted.pt"), map_location="cpu").eval()
+        # Weights for the "cache size -> model size" resize, computed once.
+        self._resize_w = (_aa_weights(self.cache_size, self.size)
+                          if self.cache_size and self.cache_size != self.size else None)
+
+        # Load once. model.onnx is made from model_scripted.pt by tools/export_onnx.py;
+        # ONNX Runtime is ~50 MB instead of ~500 MB for PyTorch, so it fits on Vercel.
+        opts = ort.SessionOptions()
+        opts.log_severity_level = 3  # errors only
+        self.session = ort.InferenceSession(str(folder / "model.onnx"), opts,
+                                            providers=["CPUExecutionProvider"])
+        self.input_name = self.session.get_inputs()[0].name
         self._lock = threading.Lock()  # one prediction at a time (thread-safe)
-        with torch.no_grad():  # warm-up, so the first real photo is not slow
-            self.model(torch.zeros(1, 3, self.size, self.size))
+        # warm-up, so the first real photo is not slow
+        self.session.run(None, {self.input_name: np.zeros((1, 3, self.size, self.size), np.float32)})
 
     # ---- preprocessing (same steps as the training notebooks) ----
     @staticmethod
@@ -70,24 +107,26 @@ class ModelService:
         img = Image.open(io.BytesIO(data))
         return ImageOps.exif_transpose(img).convert("RGB")
 
-    def to_tensor(self, img: Image.Image) -> torch.Tensor:
+    def to_tensor(self, img: Image.Image) -> np.ndarray:
+        """Photo -> float32 array of shape 1x3xHxW, normalised like in training."""
         img = img.copy()  # thumbnail() changes the image in place
         img.thumbnail((512, 512))
-        if self.cache_size and self.cache_size != self.size:
+        if self._resize_w is not None:
             # 1) square cache size with PIL bilinear, exactly like the training cache
             img = img.resize((self.cache_size, self.cache_size), Image.BILINEAR)
             # 2) down to the model size with antialiased bilinear, like torchvision Resize
-            x = torch.from_numpy(np.asarray(img).copy()).permute(2, 0, 1).unsqueeze(0).float()
-            x = F.interpolate(x, size=(self.size, self.size), mode="bilinear",
-                              align_corners=False, antialias=True)
-            x = x.round().clamp(0, 255)[0].permute(1, 2, 0).numpy()  # back to uint8 values
+            x = np.asarray(img, dtype=np.float64)  # H x W x 3
+            w = self._resize_w
+            x = np.einsum("ih,hwc->iwc", w, x)       # resize height
+            x = np.einsum("jw,iwc->ijc", w, x)       # resize width
+            x = np.clip(np.round(x), 0, 255)         # back to uint8 values
         else:
             x = np.asarray(img.resize((self.size, self.size), Image.BILINEAR), dtype=np.float32)
         x = x.astype(np.float32) / 255.0
         x = (x - self.mean) / self.std
-        return torch.from_numpy(x).permute(2, 0, 1).unsqueeze(0).float()
+        return np.ascontiguousarray(x.transpose(2, 0, 1)[None], dtype=np.float32)
 
-    def preprocess(self, data: bytes) -> torch.Tensor:
+    def preprocess(self, data: bytes) -> np.ndarray:
         return self.to_tensor(self.open_image(data))
 
     # ---- "is this a leaf?" check ----
@@ -115,9 +154,9 @@ class ModelService:
         ratio = self.plant_ratio(img)
         tensor = self.to_tensor(img)
         start = time.perf_counter()
-        with self._lock, torch.no_grad():
-            logits = self.model(tensor)
-            probs = (torch.sigmoid(logits) if self.multi_label else torch.softmax(logits, dim=1))[0].numpy()
+        with self._lock:
+            logits = self.session.run(None, {self.input_name: tensor})[0].astype(np.float64)
+        probs = (_sigmoid(logits) if self.multi_label else _softmax(logits))[0]
         ms = int((time.perf_counter() - start) * 1000)
 
         result = self.decide({c: float(p) for c, p in zip(self.classes, probs)})

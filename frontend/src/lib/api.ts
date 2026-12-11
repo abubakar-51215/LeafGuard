@@ -2,7 +2,12 @@
 
 import type { PlantId } from "./plants";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+// Clean the address: drop invisible characters (BOM), spaces and a "/" at the end,
+// which are easy to paste into the Vercel settings by mistake.
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
+  .replace(/[﻿​]/g, "")
+  .trim()
+  .replace(/\/+$/, "");
 
 // Same limits as the backend (config.py)
 export const MAX_MB = 8;
@@ -55,9 +60,34 @@ export function validateFile(file: File): string | null {
   return null;
 }
 
+// The hosted API (Vercel) accepts request bodies up to 4.5 MB. The server shrinks every photo
+// to 512 px anyway, so big photos are shrunk here first: same result, faster upload.
+const SHRINK_ABOVE_BYTES = 4 * 1024 * 1024;
+const SHRINK_TO_PX = 1024;
+
+/** Returns the photo itself, or a smaller JPEG copy (longest side 1024 px) when it is over 4 MB. */
+export async function shrinkIfLarge(file: File): Promise<File> {
+  if (file.size <= SHRINK_ABOVE_BYTES) return file;
+  try {
+    // "from-image" applies the phone's rotation (EXIF), like the server does.
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, SHRINK_TO_PX / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+    if (!blob) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file; // could not shrink: send the original, the server will answer if it is too big
+  }
+}
+
 export async function predict(file: File, plant: PlantId): Promise<PredictResponse> {
   const form = new FormData();
-  form.append("file", file);
+  form.append("file", await shrinkIfLarge(file));
   form.append("plant", plant); // which model to use
 
   let res: Response;

@@ -1,0 +1,4 @@
+# Only for running the tests locally:  pip install -r requirements-dev.txt
+-r requirements.txt
+httpx>=0.27
+pytest>=8.0

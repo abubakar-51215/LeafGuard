@@ -1,0 +1,8 @@
+.venv
+__pycache__
+.pytest_cache
+tests
+tools
+models/*/model_scripted.pt
+.env*
+.vercel

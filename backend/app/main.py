@@ -52,6 +52,11 @@ async def unexpected_error(_: Request, __: Exception):
     return JSONResponse({"detail": "Something went wrong on the server. Please try again."}, status_code=500)
 
 
+@app.get("/", include_in_schema=False)
+def root() -> dict:
+    return {"name": "LeafGuard API", "status": "ok", "docs": "/docs", "health": "/health"}
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> dict:
     s = services[DEFAULT_PLANT]
