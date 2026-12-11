@@ -10,6 +10,14 @@ Course project for **CS455 Deep Learning**. Choose a plant, upload a photo of on
 
 All three models were trained in Google Colab with the same pipeline: leak-free split with perceptual-hash groups (70/15/15), augmentation, a custom CNN baseline against pretrained models, 12 ablation experiments, a validation-tuned threshold, and one final test run. The notebooks are in `reports/<plant>/`.
 
+## Group Members & Work Division
+
+| Name | Roll No | Assigned Work |
+|---|---|---|
+| **Ahmad Ijaz** | 233566 | Deep Learning pipeline, dataset splitting & augmentation, training/evaluation of Apple, Mango & Lemon models, ablation experiments, and Colab notebooks (`reports/`) |
+| **Abubakar** | 233534 | FastAPI backend (`backend/app/`), TorchScript model inference (`model_service.py`), disease advice logic (`advice.py`), Docker setup, and backend tests (`backend/tests/`) |
+| **M Umer** | 233538 | Next.js frontend (`frontend/`), Tailwind CSS UI, image upload & prediction results interface, and free cloud deployment (Vercel + Hugging Face Spaces) |
+
 ## Folder structure
 
 ```
