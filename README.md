@@ -117,6 +117,9 @@ Live: https://leafguard-omega.vercel.app (API: https://leafguard-api-eta.vercel.
 Every `*.vercel.app` address is already allowed by the backend (CORS). For your own domain add a variable
 `CORS_ORIGINS=https://your-domain.com` in the backend project (Settings -> Environment Variables) and redeploy it.
 
+Both projects are connected to this GitHub repository: every push to `main` deploys the website and the API again
+automatically (Vercel builds only the folder set as Root Directory). Pushes to other branches get preview addresses.
+
 From the command line instead: `npx vercel login`, then in `backend/` and in `frontend/` run `npx vercel deploy --prod`.
 
 The `backend/Dockerfile` still works for any Docker host (no PyTorch inside either).
